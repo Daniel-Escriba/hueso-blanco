@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cronograma y Menú — Hueso Blanco</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    /* ---- Layout ---- */
+    .sched-layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 32px;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 120px 24px 80px;
+      align-items: start;
+    }
+
+    /* ---- Week nav ---- */
+    .week-nav {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--white); border-radius: var(--radius);
+      border: 1px solid var(--border); padding: 18px 24px;
+      box-shadow: var(--shadow-sm); margin-bottom: 28px;
+    }
+    .week-nav .arrow {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: var(--green-pale); border: none; cursor: pointer;
+      font-size: 1rem; display: flex; align-items: center; justify-content: center;
+      transition: var(--transition); color: var(--green);
+    }
+    .week-nav .arrow:hover { background: var(--green); color: var(--white); }
+    .week-label { font-family: 'Fraunces', serif; font-size: 1.2rem; font-weight: 700; color: var(--dark); }
+    .week-sub   { font-size: .8rem; color: var(--muted); margin-top: 2px; text-align: center; }
+
+    /* ---- Day tabs ---- */
+    .day-tabs {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
+      margin-bottom: 24px; scrollbar-width: none;
+    }
+    .day-tabs::-webkit-scrollbar { display: none; }
+    .day-tab {
+      flex-shrink: 0;
+      padding: 10px 18px; border-radius: 100px;
+      border: 2px solid var(--border); background: var(--white);
+      font-size: .85rem; font-weight: 600; cursor: pointer;
+      transition: var(--transition); color: var(--mid);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .day-tab .day-name { font-size: .7rem; }
+    .day-tab .day-date { font-size: .9rem; font-weight: 700; }
+    .day-tab.active { background: var(--green); border-color: var(--green); color: var(--white); }
+    .day-tab.delivered { border-color: var(--green-light); }
+    .day-tab.delivered::after { content: '✓'; display: block; font-size: .65rem; color: var(--green); }
+    .day-tab:hover:not(.active) { border-color: var(--green-light); background: var(--green-pale); color: var(--green); }
+
+    /* ---- Meal card ---- */
+    .meal-card {
+      background: var(--white); border-radius: 20px;
+      border: 1px solid var(--border); margin-bottom: 20px;
+      overflow: hidden; box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+    }
+    .meal-card:hover { box-shadow: var(--shadow-md); }
+    .meal-header {
+      padding: 20px 24px 0;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .meal-type {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .meal-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+    }
+    .meal-icon.main    { background: var(--amber-light); }
+    .meal-icon.supple  { background: var(--green-pale);  }
+    .meal-icon.snack   { background: #FEF3C7; }
+    .meal-type-label { font-weight: 700; font-size: .95rem; }
+    .meal-time { font-size: .78rem; color: var(--muted); }
+    .meal-status {
+      padding: 5px 12px; border-radius: 100px;
+      font-size: .72rem; font-weight: 700;
+    }
+    .status-ready     { background: var(--green-pale); color: var(--green); }
+    .status-delivered { background: #DCFCE7; color: #16A34A; }
+    .status-upcoming  { background: var(--border); color: var(--muted); }
+
+    .meal-img-row {
+      display: grid; grid-template-columns: 160px 1fr;
+      gap: 0; margin-top: 16px;
+    }
+    .meal-img {
+      height: 160px; object-fit: cover;
+    }
+    .meal-body { padding: 20px 24px; }
+    .meal-name { font-family: 'Fraunces', serif; font-size: 1.3rem; font-weight: 700; margin-bottom: 8px; color: var(--dark); }
+    .meal-desc { font-size: .88rem; color: var(--mid); line-height: 1.65; margin-bottom: 16px; }
+    .meal-macros {
+      display: flex; gap: 16px; flex-wrap: wrap;
+    }
+    .macro { display: flex; flex-direction: column; }
+    .macro .val { font-weight: 800; font-size: .95rem; color: var(--green); }
+    .macro .key { font-size: .7rem; color: var(--muted); }
+    .meal-tags {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px;
+    }
+    .meal-tag {
+      font-size: .72rem; font-weight: 600; padding: 3px 10px;
+      border-radius: 100px; background: var(--green-pale); color: var(--green);
+    }
+    .meal-footer {
+      padding: 14px 24px;
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      background: #FAFAF9;
+    }
+    .meal-ingredients { font-size: .8rem; color: var(--muted); }
+    .meal-ingredients strong { color: var(--dark); }
+    .swap-btn {
+      font-size: .8rem; font-weight: 700; color: var(--green);
+      background: none; border: 1.5px solid var(--green);
+      padding: 6px 14px; border-radius: 100px; cursor: pointer;
+      transition: var(--transition);
+    }
+    .swap-btn:hover { background: var(--green); color: var(--white); }
+
+    /* ---- Summary card (sidebar) ---- */
+    .summary-card {
+      background: var(--white); border-radius: 20px;
+      border: 1px solid var(--border); padding: 28px;
+      box-shadow: var(--shadow-sm); position: sticky; top: 96px;
+    }
+    .summary-title { font-family: 'Fraunces', serif; font-size: 1.15rem; font-weight: 700; margin-bottom: 20px; color: var(--dark); }
+    .summary-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid var(--border); font-size: .9rem;
+    }
+    .summary-row:last-of-type { border-bottom: none; }
+    .summary-row .key { color: var(--muted); }
+    .summary-row .val { font-weight: 700; color: var(--dark); }
+    .donut-wrap { position: relative; width: 100px; margin: 20px auto; }
+    .donut-wrap canvas { display: block; }
+    .donut-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); text-align: center; }
+    .donut-center .kcal { font-family: 'Fraunces', serif; font-size: 1.3rem; font-weight: 800; color: var(--green); }
+    .donut-center .lbl  { font-size: .62rem; color: var(--muted); }
+    .legend { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+    .legend-item { display: flex; align-items: center; gap: 8px; font-size: .82rem; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .delivery-status {
+      background: var(--green-pale); border-radius: var(--radius-sm);
+      padding: 16px; margin-top: 20px;
+    }
+    .delivery-status .lbl { font-size: .72rem; color: var(--green); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+    .delivery-status .eta  { font-weight: 800; font-size: 1rem; margin: 4px 0; }
+    .delivery-status .sub  { font-size: .78rem; color: var(--muted); }
+    .tracker {
+      display: flex; align-items: center; margin-top: 14px; gap: 0;
+    }
+    .tracker-step {
+      flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .tracker-dot {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--border); display: flex; align-items: center; justify-content: center;
+      font-size: .65rem; font-weight: 700; color: var(--white); flex-shrink: 0;
+    }
+    .tracker-dot.done { background: var(--green); }
+    .tracker-dot.active { background: var(--amber); animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(224,123,57,.4)} 50%{box-shadow:0 0 0 6px rgba(224,123,57,0)} }
+    .tracker-line { flex: 1; height: 2px; background: var(--border); margin-top: -20px; }
+    .tracker-line.done { background: var(--green); }
+    .tracker-lbl { font-size: .62rem; color: var(--muted); text-align: center; margin-top: 4px; }
+
+    /* ---- Week overview ---- */
+    .week-overview {
+      display: grid; grid-template-columns: repeat(7, 1fr);
+      gap: 8px; margin-bottom: 28px;
+    }
+    .week-day-mini {
+      background: var(--white); border-radius: 10px;
+      border: 1px solid var(--border); padding: 10px 8px; text-align: center;
+      font-size: .75rem; cursor: pointer; transition: var(--transition);
+    }
+    .week-day-mini:hover { border-color: var(--green); }
+    .week-day-mini.today { border-color: var(--amber); background: var(--amber-light); }
+    .week-day-mini .d  { font-weight: 700; font-size: .85rem; color: var(--dark); margin-bottom: 4px; }
+    .week-day-mini .ic { font-size: 1rem; }
+
+    @media (max-width: 960px) {
+      .sched-layout { grid-template-columns: 1fr; }
+      .summary-card { position: static; }
+    }
+    @media (max-width: 600px) {
+      .meal-img-row { grid-template-columns: 1fr; }
+      .meal-img { height: 200px; width: 100%; }
+      .week-overview { grid-template-columns: repeat(4, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo"><span class="logo-icon">🦴</span>Hueso Blanco</a>
+    <div class="nav-links">
+      <a href="index.html">Inicio</a>
+      <a href="planes.html">Planes</a>
+      <a href="cronograma.html" class="active">Menú</a>
+      <a href="perfil-mascota.html">Mi mascota</a>
+    </div>
+    <div class="nav-cta">
+      <a href="login.html" class="btn-nav-login">Iniciar sesión</a>
+      <a href="planes.html" class="btn-nav-primary">Ver planes</a>
+    </div>
+    <button class="nav-hamburger" aria-label="Menú"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div class="sched-layout">
+  <!-- MAIN -->
+  <div>
+    <!-- Week nav -->
+    <div class="week-nav" data-animate>
+      <button class="arrow" onclick="changeWeek(-1)">←</button>
+      <div style="text-align:center">
+        <div class="week-label" id="week-label">Semana del 5 – 11 Mayo 2026</div>
+        <div class="week-sub" id="week-sub">Plan M · Luna 🐩</div>
+      </div>
+      <button class="arrow" onclick="changeWeek(1)">→</button>
+    </div>
+
+    <!-- Week mini overview -->
+    <div class="week-overview" id="week-overview" data-animate></div>
+
+    <!-- Day tabs -->
+    <div class="day-tabs" id="day-tabs" data-animate></div>
+
+    <!-- Meals for selected day -->
+    <div id="meals-container" data-animate></div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <aside>
+    <div class="summary-card" data-animate>
+      <div class="summary-title">📊 Resumen nutricional</div>
+      <div class="donut-wrap">
+        <canvas id="donut" width="100" height="100"></canvas>
+        <div class="donut-center">
+          <div class="kcal" id="kcal-total">380</div>
+          <div class="lbl">kcal/día</div>
+        </div>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#2C5F2E"></div><span>Proteína · <strong>52%</strong></span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#E07B39"></div><span>Grasa · <strong>30%</strong></span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#97BC62"></div><span>Carbos · <strong>18%</strong></span></div>
+      </div>
+      <div style="margin-top:16px">
+        <div class="summary-row"><span class="key">Proteína</span><span class="val" id="s-prot">28 g</span></div>
+        <div class="summary-row"><span class="key">Grasa</span><span class="val" id="s-fat">12 g</span></div>
+        <div class="summary-row"><span class="key">Carbohidratos</span><span class="val" id="s-carb">18 g</span></div>
+        <div class="summary-row"><span class="key">Fibra</span><span class="val">4 g</span></div>
+        <div class="summary-row"><span class="key">Agua</span><span class="val">~180 ml</span></div>
+      </div>
+
+      <div class="delivery-status">
+        <div class="lbl">🚚 Próxima entrega</div>
+        <div class="eta" id="next-delivery">Hoy · 10:00 – 12:00</div>
+        <div class="sub">Surco · Av. Primavera 845</div>
+        <div class="tracker" style="position:relative;margin-top:14px">
+          <div class="tracker-step">
+            <div class="tracker-dot done">✓</div>
+            <div class="tracker-lbl">Preparado</div>
+          </div>
+          <div class="tracker-line done"></div>
+          <div class="tracker-step">
+            <div class="tracker-dot done">✓</div>
+            <div class="tracker-lbl">En camino</div>
+          </div>
+          <div class="tracker-line"></div>
+          <div class="tracker-step">
+            <div class="tracker-dot active">!</div>
+            <div class="tracker-lbl">Cerca</div>
+          </div>
+          <div class="tracker-line"></div>
+          <div class="tracker-step">
+            <div class="tracker-dot">🏠</div>
+            <div class="tracker-lbl">Entregado</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:20px;display:flex;flex-direction:column;gap:10px">
+        <button class="btn btn-secondary" style="font-size:.85rem;padding:11px" onclick="showToast('Horario de entrega actualizado ✓')">Cambiar horario</button>
+        <a href="perfil-mascota.html" class="btn btn-primary" style="font-size:.85rem;padding:11px;text-align:center">Ver perfil de mascota</a>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- SWAP MODAL -->
+<div class="modal-overlay" id="swap-modal" onclick="if(event.target===this)closeSwap()">
+  <div class="modal" style="position:relative;max-width:520px">
+    <button class="modal-close" onclick="closeSwap()">✕</button>
+    <div style="text-align:center;font-size:2.5rem;margin-bottom:8px">🔄</div>
+    <h3>Cambiar plato</h3>
+    <p>Elige un plato alternativo para este día. Todos están dentro de tu plan nutricional.</p>
+    <div id="swap-options" style="display:flex;flex-direction:column;gap:12px;margin:20px 0"></div>
+    <button class="btn btn-secondary btn-full" onclick="closeSwap()">Cancelar</button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div><div class="footer-logo">🦴 Hueso Blanco</div><p style="font-size:.9rem;max-width:280px">Comida natural para tu perrihijo.</p></div>
+      <div class="footer-col"><h4>Producto</h4><a href="planes.html">Planes</a><a href="cronograma.html">Menú</a></div>
+      <div class="footer-col"><h4>Soporte</h4><a href="#">WhatsApp</a></div>
+      <div class="footer-col"><h4>Empresa</h4><a href="#">Nosotros</a></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 Hueso Blanco.</span><span>🐾 Lima, Perú</span></div>
+  </div>
+</footer>
+
+<div id="global-toast" class="toast"></div>
+<script src="app.js"></script>
+<script>
+// ============ DATA ============
+const MEALS_DB = {
+  lunes: {
+    main: {
+      type: 'Plato principal',
+      icon: '🥩',
+      iconClass: 'main',
+      name: 'Pollo al vapor con calabaza y brócoli',
+      desc: 'Pechuga de pollo cocida al vapor, acompañada de calabaza asada y brócoli fresco. Rica en proteínas de alta digestibilidad y vitamina A. Ideal para mantener la masa muscular y la salud ocular de tu perro.',
+      img: 'https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?w=400&q=80&fit=crop',
+      time: '07:30 AM',
+      kcal: 280, prot: '32 g', fat: '10 g', carb: '14 g',
+      ingredients: 'Pollo, calabaza, brócoli, aceite de oliva virgen, cúrcuma',
+      tags: ['Sin gluten', 'Alto en proteína', 'Antiinflamatorio'],
+      status: 'delivered',
+    },
+    supple: {
+      type: 'Suplemento',
+      icon: '💊',
+      iconClass: 'supple',
+      name: 'Omega-3 + Vitamina E',
+      desc: 'Cápsula diaria de aceite de salmón salvaje y vitamina E natural. Apoya la salud de la piel, el pelaje y reduce la inflamación articular.',
+      img: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&q=80&fit=crop',
+      time: '07:30 AM',
+      kcal: 45, prot: '0 g', fat: '5 g', carb: '0 g',
+      ingredients: 'Aceite de salmón, vitamina E',
+      tags: ['Pelaje brillante', 'Articulaciones'],
+      status: 'delivered',
+    },
+    snack: {
+      type: 'Snack de tarde',
+      icon: '🍎',
+      iconClass: 'snack',
+      name: 'Trozos de manzana con mantequilla de maní natural',
+      desc: 'Manzana fresca sin semillas con mantequilla de maní sin xilitol ni aditivos. Fuente de fibra, vitaminas y grasas saludables. Un premio rico y nutritivo para entre comidas.',
+      img: 'https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?w=400&q=80&fit=crop',
+      time: '04:00 PM',
+      kcal: 55, prot: '2 g', fat: '3 g', carb: '8 g',
+      ingredients: 'Manzana fuji, mantequilla de maní natural',
+      tags: ['Sin xilitol', 'Natural'],
+      status: 'ready',
+    },
+  },
+  martes: {
+    main: {
+      type: 'Plato principal', icon: '🐟', iconClass: 'main',
+      name: 'Salmón con espinaca y camote',
+      desc: 'Filete de salmón fresco al vapor con camote en puré y espinaca salteada. El salmón aporta omega-3, el camote energía sostenida y la espinaca hierro y antioxidantes.',
+      img: 'https://images.unsplash.com/photo-1485921325833-c519f76c4927?w=400&q=80&fit=crop',
+      time: '07:30 AM', kcal: 310, prot: '34 g', fat: '12 g', carb: '16 g',
+      ingredients: 'Salmón, camote, espinaca, aceite de coco',
+      tags: ['Omega-3', 'Sin gluten', 'Superalimento'],
+      status: 'ready',
+    },
+    supple: {
+      type: 'Suplemento', icon: '🦴', iconClass: 'supple',
+      name: 'Caldo de hueso articular',
+      desc: 'Caldo nutritivo de huesos de res con colágeno natural. Apoya la salud articular, mejora la digestión y refuerza el sistema inmune. Mezclado con el plato principal.',
+      img: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400&q=80&fit=crop',
+      time: '07:30 AM', kcal: 30, prot: '6 g', fat: '1 g', carb: '0 g',
+      ingredients: 'Huesos de res, agua, apio, zanahoria',
+      tags: ['Colágeno', 'Articulaciones', 'Digestión'],
+      status: 'upcoming',
+    },
+    snack: {
+      type: 'Snack de tarde', icon: '🥕', iconClass: 'snack',
+      name: 'Palitos de zanahoria con hummus de garbanzo',
+      desc: 'Zanahorias baby frescas con hummus casero sin ajo ni cebolla. Bajo en calorías, alto en betacaroteno y fibra. Perfecto para la salud dental natural.',
+      img: 'https://images.unsplash.com/photo-1590779033100-9f60a05a013d?w=400&q=80&fit=crop',
+      time: '04:00 PM', kcal: 45, prot: '2 g', fat: '2 g', carb: '7 g',
+      ingredients: 'Zanahoria, garbanzo, aceite de oliva, limón',
+      tags: ['Salud dental', 'Bajo en calorías'],
+      status: 'upcoming',
+    },
+  },
+  miercoles: {
+    main: {
+      type: 'Plato principal', icon: '🥩', iconClass: 'main',
+      name: 'Res molida con zucchini y quinoa',
+      desc: 'Carne de res magra molida mezclada con zucchini rallado y quinoa cocida. La quinoa aporta todos los aminoácidos esenciales y la res hierro biodisponible. Plato de alto valor biológico.',
+      img: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&q=80&fit=crop',
+      time: '07:30 AM', kcal: 340, prot: '36 g', fat: '14 g', carb: '18 g',
+      ingredients: 'Res molida, quinoa, zucchini, cúrcuma, aceite de oliva',
+      tags: ['Alto en hierro', 'Aminoácidos completos'],
+      status: 'upcoming',
+    },
+    supple: {
+      type: 'Suplemento', icon: '💊', iconClass: 'supple',
+      name: 'Probióticos + Vitamina B',
+      desc: 'Mezcla de probióticos y complejo B para apoyar la microbiota intestinal y el sistema nervioso. Se añade sobre el plato principal.',
+      img: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&q=80&fit=crop',
+      time: '07:30 AM', kcal: 10, prot: '0 g', fat: '0 g', carb: '2 g',
+      ingredients: 'Lactobacillus acidophilus, Bifidobacterium, vitamina B12',
+      tags: ['Microbiota', 'Sistema nervioso'],
+      status: 'upcoming',
+    },
+    snack: {
+      type: 'Snack de tarde', icon: '🫐', iconClass: 'snack',
+      name: 'Mix de arándanos y papaya',
+      desc: 'Arándanos frescos y trozos de papaya madura. Altísimos en antioxidantes y vitamina C. Apoyan el sistema inmune y la salud urinaria.',
+      img: 'https://images.unsplash.com/photo-1498557850523-fd3d118b962e?w=400&q=80&fit=crop',
+      time: '04:00 PM', kcal: 40, prot: '1 g', fat: '0 g', carb: '10 g',
+      ingredients: 'Arándanos, papaya',
+      tags: ['Antioxidante', 'Inmunidad', 'Salud urinaria'],
+      status: 'upcoming',
+    },
+  },
+  jueves: {
+    main: {
+      type: 'Plato principal', icon: '🍗', iconClass: 'main',
+      name: 'Hígado de pollo con arroz integral y zanahoria',
+      desc: 'Hígado de pollo salteado con arroz integral cocido y zanahoria. El hígado es una fuente premium de vitamina A, hierro y zinc. Se recomienda máximo 2 veces por semana.',
+      img: 'https://images.unsplash.com/photo-1516684732162-798a0062be99?w=400&q=80&fit=crop',
+      time: '07:30 AM', kcal: 295, prot: '30 g', fat: '11 g', carb: '20 g',
+      ingredients: 'Hígado de pollo, arroz integral, zanahoria, aceite de coco',
+      tags: ['Rico en vitamina A', 'Hierro hemo', 'Zinc'],
+      status: 'upcoming',
+    },
+    supple: {
+      type: 'Suplemento', icon: '💊', iconClass: 'supple',
+      name: 'Omega-3 + Vitamina E',
+      desc: 'Segunda dosis semanal de omega-3. Rota con el complejo B para mantener el equilibrio nutricional.',
+      img: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&q=80&fit=crop',
+      time: '07:30 AM', kcal: 45, prot: '0 g', fat: '5 g', carb: '0 g',
+      ingredients: 'Aceite de salmón, vitamina E',
+      tags: ['Pelaje', 'Antiinflamatorio'],
+      status: 'upcoming',
+    },
+    snack: {
+      type: 'Snack de tarde', icon: '🥚', iconClass: 'snack',
+      name: 'Huevo cocido con queso cottage',
+      desc: 'Huevo duro y queso cottage bajo en sodio. Alto en proteína y calcio. Ideal para el desarrollo muscular y la salud ósea.',
+      img: 'https://images.unsplash.com/photo-1482049016688-2d3e1b311543?w=400&q=80&fit=crop',
+      time: '04:00 PM', kcal: 80, prot: '8 g', fat: '4 g', carb: '1 g',
+      ingredients: 'Huevo, queso cottage bajo en sodio',
+      tags: ['Alto en proteína', 'Calcio', 'Huesos fuertes'],
+      status: 'upcoming',
+    },
+  },
+  viernes: {
+    main: {
+      type: 'Plato principal', icon: '🐟', iconClass: 'main',
+      name: 'Trucha con papas dulces y espinaca',
+      desc: 'Trucha fresca al vapor con papas dulces y espinaca baby. Variación de proteína de mar para diversificar el perfil de aminoácidos. Rica en fósforo para la salud dental.',
+      img: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=400&q=80&fit=crop',
+      time: '07:30 AM', kcal: 315, prot: '33 g', fat: '11 g', carb: '18 g',
+      ingredients: 'Trucha, batata, espinaca, aceite de oliva, perejil',
+      tags: ['Fósforo', 'Omega-3', 'Sin gluten'],
+      status: 'upcoming',
+    },
+    supple: {
+      type: 'Suplemento', icon: '🦴', iconClass: 'supple',
+      name: 'Caldo de hueso articular',
+      desc: 'Segunda dosis semanal del caldo articular con colágeno. Apoya la regeneración de cartílagos.',
+      img: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400&q=80&fit=crop',
+      time: '07:30 AM', kcal: 30, prot: '6 g', fat: '1 g', carb: '0 g',
+      ingredients: 'Huesos de res, agua, vegetales',
+      tags: ['Colágeno', 'Articulaciones'],
+      status: 'upcoming',
+    },
+    snack: {
+      type: 'Snack de tarde', icon: '🍌', iconClass: 'snack',
+      name: 'Plátano con chía y yogur natural',
+      desc: 'Trozos de plátano maduro mezclados con chía hidratada y yogur natural sin azúcar. Potasio, omega-3 vegetal y probióticos en un solo snack.',
+      img: 'https://images.unsplash.com/photo-1481349518771-20055b2a7b24?w=400&q=80&fit=crop',
+      time: '04:00 PM', kcal: 70, prot: '3 g', fat: '2 g', carb: '12 g',
+      ingredients: 'Plátano, semillas de chía, yogur natural',
+      tags: ['Probióticos', 'Potasio', 'Omega-3 vegetal'],
+      status: 'upcoming',
+    },
+  },
+  sabado: {
+    main: {
+      type: 'Plato especial del fin de semana', icon: '🌟', iconClass: 'main',
+      name: 'Cordero con vegetales asados y arroz',
+      desc: 'Carne de cordero magra —proteína de alto valor biológico y baja en alérgenos— combinada con vegetales asados de temporada y arroz blanco. Perfecta para perros con sensibilidades alimentarias.',
+      img: 'https://images.unsplash.com/photo-1432139509613-5c4255815697?w=400&q=80&fit=crop',
+      time: '08:00 AM', kcal: 355, prot: '35 g', fat: '15 g', carb: '18 g',
+      ingredients: 'Cordero, zanahoria, pimiento rojo, arroz blanco, romero',
+      tags: ['Hipoalergénico', 'Raro', 'Premium'],
+      status: 'upcoming',
+    },
+    supple: {
+      type: 'Premio especial', icon: '🎉', iconClass: 'supple',
+      name: 'Hueso de res congelado natural',
+      desc: 'Hueso de res crudo congelado. Enriquecimiento ambiental, limpieza dental natural y fuente de colágeno y médula. Se entrega 1 vez por semana.',
+      img: 'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?w=400&q=80&fit=crop',
+      time: 'Cualquier momento', kcal: 80, prot: '4 g', fat: '7 g', carb: '0 g',
+      ingredients: 'Hueso de res congelado',
+      tags: ['Limpieza dental', 'Enriquecimiento', 'Colágeno'],
+      status: 'upcoming',
+    },
+    snack: {
+      type: 'Snack especial', icon: '🍓', iconClass: 'snack',
+      name: 'Helado de frutos rojos para perros',
+      desc: 'Helado artesanal elaborado con yogur natural, fresas y arándanos, congelado en molde. Sin azúcar añadida, sin lactosa. Un premio refrescante y saludable para el fin de semana.',
+      img: 'https://images.unsplash.com/photo-1501443762994-82bd5dace89a?w=400&q=80&fit=crop',
+      time: 'Tarde', kcal: 50, prot: '2 g', fat: '1 g', carb: '9 g',
+      ingredients: 'Yogur natural, fresas, arándanos, plátano',
+      tags: ['Sin azúcar', 'Sin lactosa', '¡Premio!'],
+      status: 'upcoming',
+    },
+  },
+  domingo: {
+    main: {
+      type: 'Plato principal', icon: '🥩', iconClass: 'main',
+      name: 'Pollo y pavo con batata y arvejas',
+      desc: 'Mix de pollo y pavo, una combinación que aporta aminoácidos complementarios. Con puré de batata y arvejas frescas. Perfecto para cerrar la semana con máxima nutrición.',
+      img: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&q=80&fit=crop',
+      time: '07:30 AM', kcal: 325, prot: '38 g', fat: '10 g', carb: '16 g',
+      ingredients: 'Pollo, pavo, batata, arvejas, aceite de oliva',
+      tags: ['Alto en proteína', 'Sin gluten'],
+      status: 'upcoming',
+    },
+    supple: {
+      type: 'Suplemento', icon: '💊', iconClass: 'supple',
+      name: 'Aloe vera + Zinc',
+      desc: 'Suplemento semanal de aloe vera puro y zinc. El aloe apoya la cicatrización y digestión, el zinc fortalece el sistema inmune y la piel.',
+      img: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&q=80&fit=crop',
+      time: '07:30 AM', kcal: 5, prot: '0 g', fat: '0 g', carb: '1 g',
+      ingredients: 'Aloe vera, zinc',
+      tags: ['Inmunidad', 'Piel', 'Digestión'],
+      status: 'upcoming',
+    },
+    snack: {
+      type: 'Snack de cierre', icon: '🥜', iconClass: 'snack',
+      name: 'Galletas BARF de avena y plátano',
+      desc: 'Galletas horneadas con avena, plátano maduro y un toque de canela. Receta especial de nuestros chefs, libre de glúten procesado y azúcar. El mejor cierre de semana.',
+      img: 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=400&q=80&fit=crop',
+      time: '04:00 PM', kcal: 65, prot: '2 g', fat: '1 g', carb: '13 g',
+      ingredients: 'Avena certificada, plátano, canela',
+      tags: ['Casero', 'Sin azúcar', '¡Favorito!'],
+      status: 'upcoming',
+    },
+  },
+};
+
+const SWAP_OPTIONS = {
+  pollo:  ['Salmón con espinacas', 'Res molida con zanahoria', 'Cordero con batata'],
+  salmon: ['Pollo al vapor con brócoli', 'Trucha con papas', 'Res con quinoa'],
+  res:    ['Pollo y pavo mixto', 'Salmón con espinacas', 'Cordero con vegetales'],
+};
+
+const DAYS = ['lunes','martes','miercoles','jueves','viernes','sabado','domingo'];
+const DAY_LABELS = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+const DAY_FULL   = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+const DAY_ICONS  = ['🥩','🐟','🥩','🍗','🐟','🌟','🥩'];
+
+let currentDayIdx = 0; // Monday = today
+let weekOffset = 0;
+
+function getWeekDates(offset) {
+  const now = new Date(2026, 4, 4); // Monday May 4 2026
+  now.setDate(now.getDate() + offset * 7);
+  // find Monday
+  const dow = now.getDay();
+  const diff = (dow === 0 ? -6 : 1 - dow);
+  const mon = new Date(now);
+  mon.setDate(now.getDate() + diff);
+  return Array.from({length: 7}, (_, i) => {
+    const d = new Date(mon);
+    d.setDate(mon.getDate() + i);
+    return d;
+  });
+}
+
+function changeWeek(dir) {
+  weekOffset += dir;
+  render();
+}
+
+function render() {
+  const dates = getWeekDates(weekOffset);
+  const mon = dates[0], sun = dates[6];
+  const fmt = d => `${d.getDate()} ${['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'][d.getMonth()]}`;
+  document.getElementById('week-label').textContent = `Semana del ${fmt(mon)} – ${fmt(sun)} 2026`;
+
+  // Pet name from storage
+  const pet = petStore.get();
+  const petName = pet ? pet.name : 'tu perro';
+  const planSize = pet ? (parseFloat(pet.weight) <= 7 ? 'XS/S' : parseFloat(pet.weight) <= 15 ? 'M' : parseFloat(pet.weight) <= 25 ? 'L' : 'XL') : 'M';
+  document.getElementById('week-sub').textContent = `Plan ${planSize} · ${petName}`;
+
+  // Mini overview
+  const ovEl = document.getElementById('week-overview');
+  ovEl.innerHTML = '';
+  dates.forEach((d, i) => {
+    const div = document.createElement('div');
+    div.className = 'week-day-mini' + (weekOffset === 0 && i === 0 ? ' today' : '');
+    div.innerHTML = `<div class="d">${d.getDate()}</div><div class="ic">${DAY_ICONS[i]}</div><div style="font-size:.65rem;color:var(--muted);margin-top:2px">${DAY_LABELS[i]}</div>`;
+    div.onclick = () => { currentDayIdx = i; renderTabs(); renderMeals(); };
+    ovEl.appendChild(div);
+  });
+
+  renderTabs();
+  renderMeals();
+}
+
+function renderTabs() {
+  const el = document.getElementById('day-tabs');
+  el.innerHTML = '';
+  DAYS.forEach((day, i) => {
+    const btn = document.createElement('button');
+    const isDelivered = i === 0 && weekOffset === 0;
+    btn.className = 'day-tab' + (i === currentDayIdx ? ' active' : '') + (isDelivered ? ' delivered' : '');
+    btn.innerHTML = `<span class="day-name">${DAY_LABELS[i]}</span><span class="day-date">${i + 5}</span>`;
+    btn.onclick = () => { currentDayIdx = i; renderTabs(); renderMeals(); };
+    el.appendChild(btn);
+  });
+}
+
+function renderMeals() {
+  const day = DAYS[currentDayIdx];
+  const meals = MEALS_DB[day];
+  const container = document.getElementById('meals-container');
+  container.innerHTML = '';
+
+  const statusLabel = { delivered: 'Entregado ✓', ready: 'Listo para hoy', upcoming: 'Próximamente' };
+  const statusClass = { delivered: 'status-delivered', ready: 'status-ready', upcoming: 'status-upcoming' };
+
+  let totalKcal = 0, totalProt = 0, totalFat = 0, totalCarb = 0;
+
+  ['main','supple','snack'].forEach(key => {
+    const m = meals[key];
+    totalKcal += m.kcal;
+    totalProt += parseInt(m.prot);
+    totalFat  += parseInt(m.fat);
+    totalCarb += parseInt(m.carb);
+
+    const card = document.createElement('div');
+    card.className = 'meal-card animate-fadeup';
+    card.innerHTML = `
+      <div class="meal-header">
+        <div class="meal-type">
+          <div class="meal-icon ${m.iconClass}">${m.icon}</div>
+          <div>
+            <div class="meal-type-label">${m.type}</div>
+            <div class="meal-time">⏰ ${m.time}</div>
+          </div>
+        </div>
+        <span class="meal-status ${statusClass[m.status]}">${statusLabel[m.status]}</span>
+      </div>
+      <div class="meal-img-row">
+        <img src="${m.img}" alt="${m.name}" class="meal-img" loading="lazy"/>
+        <div class="meal-body">
+          <div class="meal-name">${m.name}</div>
+          <div class="meal-desc">${m.desc}</div>
+          <div class="meal-macros">
+            <div class="macro"><span class="val">${m.kcal}</span><span class="key">kcal</span></div>
+            <div class="macro"><span class="val">${m.prot}</span><span class="key">Proteína</span></div>
+            <div class="macro"><span class="val">${m.fat}</span><span class="key">Grasa</span></div>
+            <div class="macro"><span class="val">${m.carb}</span><span class="key">Carbos</span></div>
+          </div>
+          <div class="meal-tags">${m.tags.map(t => `<span class="meal-tag">${t}</span>`).join('')}</div>
+        </div>
+      </div>
+      <div class="meal-footer">
+        <div class="meal-ingredients"><strong>Ingredientes:</strong> ${m.ingredients}</div>
+        ${key === 'main' ? `<button class="swap-btn" onclick="openSwap('${m.name}')">🔄 Cambiar plato</button>` : ''}
+      </div>
+    `;
+    container.appendChild(card);
+  });
+
+  // Update sidebar
+  document.getElementById('kcal-total').textContent = totalKcal;
+  document.getElementById('s-prot').textContent = totalProt + ' g';
+  document.getElementById('s-fat').textContent  = totalFat + ' g';
+  document.getElementById('s-carb').textContent = totalCarb + ' g';
+  drawDonut(totalProt, totalFat, totalCarb);
+
+  // Delivery
+  const isToday = currentDayIdx === 0 && weekOffset === 0;
+  document.getElementById('next-delivery').textContent = isToday ? 'Hoy · En camino 🚚' : `${DAY_FULL[currentDayIdx]} · 10:00 – 12:00`;
+}
+
+function drawDonut(prot, fat, carb) {
+  const canvas = document.getElementById('donut');
+  const ctx = canvas.getContext('2d');
+  const total = prot + fat + carb;
+  const segments = [
+    { val: prot, color: '#2C5F2E' },
+    { val: fat,  color: '#E07B39' },
+    { val: carb, color: '#97BC62' },
+  ];
+  ctx.clearRect(0, 0, 100, 100);
+  let start = -Math.PI / 2;
+  const cx = 50, cy = 50, r = 40, inner = 26;
+  segments.forEach(s => {
+    const sweep = (s.val / total) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, start, start + sweep);
+    ctx.closePath();
+    ctx.fillStyle = s.color;
+    ctx.fill();
+    start += sweep;
+  });
+  // Inner hole
+  ctx.beginPath();
+  ctx.arc(cx, cy, inner, 0, Math.PI * 2);
+  ctx.fillStyle = '#fff';
+  ctx.fill();
+}
+
+function openSwap(mealName) {
+  const key = mealName.toLowerCase().includes('pollo') ? 'pollo' : mealName.toLowerCase().includes('salmon') ? 'salmon' : 'res';
+  const opts = SWAP_OPTIONS[key] || SWAP_OPTIONS.pollo;
+  const container = document.getElementById('swap-options');
+  container.innerHTML = opts.map(o => `
+    <button onclick="applySwap('${o}')" style="display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:12px;border:2px solid var(--border);background:var(--white);cursor:pointer;transition:.3s;font-family:inherit;font-size:.9rem;font-weight:600;text-align:left;width:100%"
+      onmouseover="this.style.borderColor='var(--green)';this.style.background='var(--green-pale)'"
+      onmouseout="this.style.borderColor='var(--border)';this.style.background='var(--white)'">
+      <span style="font-size:1.4rem">🥩</span> ${o}
+    </button>
+  `).join('');
+  document.getElementById('swap-modal').classList.add('open');
+}
+function closeSwap() { document.getElementById('swap-modal').classList.remove('open'); }
+function applySwap(name) {
+  closeSwap();
+  showToast(`Plato cambiado a: ${name} ✓`);
+  // In real app, update DB. Here just toast.
+}
+
+// Init
+render();
+</script>
+</body>
+</html>

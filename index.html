@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hueso Blanco — Comida natural para tu perro</title>
+  <meta name="description" content="Comida natural BARF personalizada para perros, entregada a tu puerta con delivery programado. Planes desde XS hasta XL."/>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    /* ---- HERO ---- */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 100px 24px 60px;
+      max-width: 1200px;
+      margin: 0 auto;
+      gap: 60px;
+    }
+    .hero-text { }
+    .hero-text h1 { margin-bottom: 24px; }
+    .hero-text h1 em { color: var(--green); font-style: normal; }
+    .hero-text p { font-size: 1.1rem; color: var(--mid); max-width: 480px; margin-bottom: 36px; line-height: 1.75; }
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 40px; }
+    .hero-stats { display: flex; gap: 32px; flex-wrap: wrap; }
+    .hero-stat { }
+    .hero-stat .num { font-family: 'Fraunces', serif; font-size: 2rem; font-weight: 800; color: var(--green); }
+    .hero-stat .lbl { font-size: 0.8rem; color: var(--muted); }
+    .hero-visual { position: relative; }
+    .hero-img {
+      width: 100%; border-radius: 24px; overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      aspect-ratio: 4/5;
+      object-fit: cover;
+    }
+    .hero-card {
+      position: absolute; bottom: 24px; left: -20px;
+      background: var(--white); border-radius: var(--radius);
+      padding: 18px 22px; box-shadow: var(--shadow-md);
+      display: flex; align-items: center; gap: 14px;
+      animation: float 3s ease-in-out infinite;
+    }
+    .hero-card .icon { font-size: 2rem; }
+    .hero-card .info .title { font-weight: 700; font-size: 0.9rem; }
+    .hero-card .info .sub   { font-size: 0.78rem; color: var(--muted); }
+    .hero-badge {
+      position: absolute; top: 24px; right: -12px;
+      background: var(--amber); color: var(--white);
+      border-radius: var(--radius); padding: 14px 18px;
+      text-align: center; box-shadow: var(--shadow-md);
+    }
+    .hero-badge .num { font-family: 'Fraunces', serif; font-size: 1.6rem; font-weight: 800; display: block; }
+    .hero-badge .lbl { font-size: 0.7rem; opacity: 0.9; }
+
+    /* ---- HOW IT WORKS ---- */
+    .how-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+      position: relative;
+    }
+    .how-grid::before {
+      content: '';
+      position: absolute; top: 40px; left: 12%; right: 12%; height: 2px;
+      background: linear-gradient(90deg, var(--green-pale), var(--green), var(--green-pale));
+      z-index: 0;
+    }
+    .how-step { text-align: center; padding: 24px; position: relative; z-index: 1; }
+    .how-num {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: var(--green); color: var(--white);
+      font-family: 'Fraunces', serif; font-size: 1.6rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px; box-shadow: 0 4px 20px rgba(44,95,46,.3);
+    }
+    .how-step h3 { margin-bottom: 10px; font-size: 1.1rem; }
+    .how-step p  { font-size: 0.88rem; color: var(--mid); }
+
+    /* ---- FEATURES ---- */
+    .features-section { background: var(--green); color: var(--white); }
+    .features-section .section-label { background: rgba(255,255,255,.15); color: var(--white); }
+    .features-section h2 { color: var(--white); }
+    .features-section p  { color: rgba(255,255,255,.8); }
+    .features-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+    }
+    .feature-card {
+      background: rgba(255,255,255,.1); border-radius: var(--radius);
+      padding: 32px; border: 1px solid rgba(255,255,255,.15);
+      transition: var(--transition);
+    }
+    .feature-card:hover { background: rgba(255,255,255,.18); transform: translateY(-4px); }
+    .feature-icon { font-size: 2.2rem; margin-bottom: 16px; }
+    .feature-card h3 { color: var(--white); margin-bottom: 10px; font-size: 1.15rem; }
+    .feature-card p  { color: rgba(255,255,255,.75); font-size: 0.9rem; line-height: 1.65; }
+
+    /* ---- PLANS PREVIEW ---- */
+    .plans-preview { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+    .plan-card {
+      background: var(--white); border-radius: var(--radius);
+      border: 2px solid var(--border); padding: 28px 24px;
+      text-align: center; transition: var(--transition);
+      cursor: pointer; position: relative; overflow: hidden;
+    }
+    .plan-card:hover { border-color: var(--green); transform: translateY(-6px); box-shadow: var(--shadow-md); }
+    .plan-card.popular { border-color: var(--amber); }
+    .plan-popular-badge {
+      position: absolute; top: 14px; right: -22px;
+      background: var(--amber); color: var(--white);
+      font-size: 0.7rem; font-weight: 700;
+      padding: 4px 32px; transform: rotate(45deg);
+    }
+    .plan-emoji { font-size: 3rem; margin-bottom: 12px; }
+    .plan-size { font-family: 'Fraunces', serif; font-size: 1.8rem; font-weight: 800; color: var(--green); margin-bottom: 6px; }
+    .plan-weight { font-size: 0.82rem; color: var(--muted); margin-bottom: 18px; }
+    .plan-price { font-family: 'Fraunces', serif; font-size: 1.4rem; font-weight: 700; color: var(--dark); }
+    .plan-per   { font-size: 0.78rem; color: var(--muted); }
+
+    /* ---- TESTIMONIALS ---- */
+    .testimonials-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .testi-card {
+      background: var(--white); border-radius: var(--radius);
+      border: 1px solid var(--border); padding: 28px;
+      box-shadow: var(--shadow-sm);
+    }
+    .testi-stars { color: #F59E0B; font-size: 1rem; margin-bottom: 14px; }
+    .testi-text { font-size: 0.93rem; color: var(--mid); line-height: 1.7; margin-bottom: 20px; font-style: italic; }
+    .testi-author { display: flex; align-items: center; gap: 12px; }
+    .testi-avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid var(--green-pale); }
+    .testi-name { font-weight: 700; font-size: 0.9rem; }
+    .testi-dog  { font-size: 0.78rem; color: var(--muted); }
+
+    /* ---- CTA SECTION ---- */
+    .cta-section {
+      background: linear-gradient(135deg, var(--amber-light) 0%, var(--green-pale) 100%);
+      border-radius: 32px; margin: 0 24px 96px;
+      padding: 80px 48px; text-align: center;
+    }
+    .cta-section h2 { margin-bottom: 16px; }
+    .cta-section p  { color: var(--mid); font-size: 1.05rem; max-width: 480px; margin: 0 auto 36px; }
+    .cta-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; text-align: center; }
+      .hero-text p { max-width: 100%; }
+      .hero-actions { justify-content: center; }
+      .hero-stats { justify-content: center; }
+      .how-grid { grid-template-columns: repeat(2, 1fr); }
+      .how-grid::before { display: none; }
+      .features-grid { grid-template-columns: 1fr 1fr; }
+      .plans-preview { grid-template-columns: repeat(2, 1fr); }
+      .testimonials-grid { grid-template-columns: 1fr; }
+      .cta-section { margin: 0 0 64px; border-radius: 0; }
+    }
+    @media (max-width: 600px) {
+      .how-grid { grid-template-columns: 1fr; }
+      .features-grid { grid-template-columns: 1fr; }
+      .plans-preview { grid-template-columns: 1fr; }
+      .hero-badge { display: none; }
+      .hero-card { left: 8px; right: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" role="navigation">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+      <span class="logo-icon">🦴</span>
+      Hueso Blanco
+    </a>
+    <div class="nav-links">
+      <a href="index.html" class="active">Inicio</a>
+      <a href="planes.html">Planes</a>
+      <a href="cronograma.html">Menú</a>
+      <a href="perfil-mascota.html">Mi mascota</a>
+    </div>
+    <div class="nav-cta">
+      <a href="login.html" class="btn-nav-login">Iniciar sesión</a>
+      <a href="planes.html" class="btn-nav-primary">Ver planes</a>
+    </div>
+    <button class="nav-hamburger" aria-label="Menú" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<main>
+  <div class="hero">
+    <div class="hero-text animate-fadeup">
+      <span class="section-label">🐾 Nutrición natural para perros</span>
+      <h1>Comida <em>fresca</em> y personalizada para tu perrihijo</h1>
+      <p>Planes de alimentación BARF diseñados por nutricionistas veterinarios, adaptados al tamaño, edad y necesidades de tu perro. Delivery programado a tu puerta.</p>
+      <div class="hero-actions">
+        <a href="planes.html" class="btn btn-primary btn-lg">Empezar ahora →</a>
+        <a href="cronograma.html" class="btn btn-secondary btn-lg">Ver el menú</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="num">500+</div>
+          <div class="lbl">Perrihijos felices</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num">4</div>
+          <div class="lbl">Planes disponibles</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num">100%</div>
+          <div class="lbl">Natural BARF</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual animate-fadeup delay-2">
+      <img
+        src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=700&q=80&auto=format&fit=crop"
+        alt="Perro feliz y saludable"
+        class="hero-img"
+      />
+      <div class="hero-card">
+        <span class="icon">🥩</span>
+        <div class="info">
+          <div class="title">Pollo con verduras</div>
+          <div class="sub">Menú de hoy · Plan M</div>
+        </div>
+      </div>
+      <div class="hero-badge">
+        <span class="num">★ 4.9</span>
+        <span class="lbl">Valoración</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <section style="background: var(--white);">
+    <div class="container">
+      <div class="section-header" data-animate>
+        <span class="section-label">Así funciona</span>
+        <h2>Simple como 1, 2, 3… 4</h2>
+        <p>En minutos tu perro tendrá un plan de alimentación diseñado solo para él.</p>
+      </div>
+      <div class="how-grid">
+        <div class="how-step" data-animate>
+          <div class="how-num">1</div>
+          <h3>Registra a tu perro</h3>
+          <p>Ingresa raza, edad, peso y condición de salud en su perfil.</p>
+        </div>
+        <div class="how-step" data-animate>
+          <div class="how-num">2</div>
+          <h3>Elige tu plan</h3>
+          <p>XS/S, M, L o XL según el tamaño de tu mascota.</p>
+        </div>
+        <div class="how-step" data-animate>
+          <div class="how-num">3</div>
+          <h3>Suscríbete</h3>
+          <p>Pago mensual automático. Pausa o cancela cuando quieras.</p>
+        </div>
+        <div class="how-step" data-animate>
+          <div class="how-num">4</div>
+          <h3>Recíbelo en casa</h3>
+          <p>Delivery programado según tu cronograma. Sin filas ni cargar bolsas.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features-section">
+    <div class="container">
+      <div class="section-header" data-animate>
+        <span class="section-label">Por qué elegirnos</span>
+        <h2>Todo lo que tu perro merece</h2>
+        <p>Combinamos nutrición veterinaria con la comodidad del delivery moderno.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card" data-animate>
+          <div class="feature-icon">🥩</div>
+          <h3>Alimentación BARF</h3>
+          <p>Comida cruda y natural, sin conservantes ni aditivos. Ingredientes frescos seleccionados cada semana.</p>
+        </div>
+        <div class="feature-card" data-animate>
+          <div class="feature-icon">🔬</div>
+          <h3>Diseñado por nutricionistas</h3>
+          <p>Cada plan es validado por veterinarios nutricionistas para garantizar la salud y longevidad de tu perro.</p>
+        </div>
+        <div class="feature-card" data-animate>
+          <div class="feature-icon">📱</div>
+          <h3>Plataforma digital</h3>
+          <p>Gestiona el perfil de tu mascota, consulta el menú semanal y rastrea tu entrega en tiempo real.</p>
+        </div>
+        <div class="feature-card" data-animate>
+          <div class="feature-icon">🚚</div>
+          <h3>Delivery programado</h3>
+          <p>Eliges el día y horario. Nosotros llegamos puntual sin que tengas que pensar en reordenar.</p>
+        </div>
+        <div class="feature-card" data-animate>
+          <div class="feature-icon">🎯</div>
+          <h3>100% personalizado</h3>
+          <p>Las porciones y recetas se adaptan al tamaño, edad, raza y condición de salud de tu perro.</p>
+        </div>
+        <div class="feature-card" data-animate>
+          <div class="feature-icon">💚</div>
+          <h3>Sin complicaciones</h3>
+          <p>Pausa, cambia de plan o cancela desde la app cuando quieras. Tú tienes el control siempre.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLANS PREVIEW -->
+  <section>
+    <div class="container">
+      <div class="section-header" data-animate>
+        <span class="section-label">Nuestros planes</span>
+        <h2>Un plan para cada tamaño</h2>
+        <p>Suscripción mensual con comida diaria personalizada para tu mascota.</p>
+      </div>
+      <div class="plans-preview">
+        <div class="plan-card" onclick="window.location.href='planes.html'" data-animate>
+          <div class="plan-emoji">🐩</div>
+          <div class="plan-size">XS / S</div>
+          <div class="plan-weight">Hasta 7 kg</div>
+          <div class="plan-price">S/ 249</div>
+          <div class="plan-per">/ mes</div>
+        </div>
+        <div class="plan-card popular" onclick="window.location.href='planes.html'" data-animate>
+          <div class="plan-popular-badge">Popular</div>
+          <div class="plan-emoji">🐕</div>
+          <div class="plan-size">M</div>
+          <div class="plan-weight">8 – 15 kg</div>
+          <div class="plan-price">S/ 349</div>
+          <div class="plan-per">/ mes</div>
+        </div>
+        <div class="plan-card" onclick="window.location.href='planes.html'" data-animate>
+          <div class="plan-emoji">🦮</div>
+          <div class="plan-size">L</div>
+          <div class="plan-weight">16 – 25 kg</div>
+          <div class="plan-price">S/ 469</div>
+          <div class="plan-per">/ mes</div>
+        </div>
+        <div class="plan-card" onclick="window.location.href='planes.html'" data-animate>
+          <div class="plan-emoji">🐕‍🦺</div>
+          <div class="plan-size">XL</div>
+          <div class="plan-weight">26 kg+</div>
+          <div class="plan-price">S/ 589</div>
+          <div class="plan-per">/ mes</div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:36px">
+        <a href="planes.html" class="btn btn-primary">Ver todos los planes →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOG FOOD IMAGE SECTION -->
+  <section style="background: var(--green-pale); padding: 80px 24px;">
+    <div class="container">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:64px; align-items:center;">
+        <div data-animate>
+          <span class="section-label">Calidad garantizada</span>
+          <h2>Ingredientes frescos, seleccionados cada semana</h2>
+          <p style="color:var(--mid);margin:20px 0 28px;line-height:1.75">Trabajamos con proveedores locales para garantizar que tu perro reciba proteínas, vegetales y suplementos de la más alta calidad. Sin conservantes. Sin rellenos. Solo lo mejor.</p>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div style="display:flex;align-items:center;gap:12px"><span style="color:var(--green);font-size:1.2rem">✓</span><span>Carne fresca de pollo, res y pescado</span></div>
+            <div style="display:flex;align-items:center;gap:12px"><span style="color:var(--green);font-size:1.2rem">✓</span><span>Vegetales y frutas de temporada</span></div>
+            <div style="display:flex;align-items:center;gap:12px"><span style="color:var(--green);font-size:1.2rem">✓</span><span>Suplementos vitamínicos naturales</span></div>
+            <div style="display:flex;align-items:center;gap:12px"><span style="color:var(--green);font-size:1.2rem">✓</span><span>Envases biodegradables refrigerados</span></div>
+          </div>
+          <div style="margin-top:32px">
+            <a href="cronograma.html" class="btn btn-primary">Ver el menú esta semana →</a>
+          </div>
+        </div>
+        <div data-animate style="position:relative">
+          <img
+            src="https://images.unsplash.com/photo-1601758228041-f3b2795255f1?w=600&q=80&auto=format&fit=crop"
+            alt="Comida natural para perros"
+            style="border-radius:20px; box-shadow:var(--shadow-lg); width:100%;"
+          />
+          <div style="position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);background:var(--white);border-radius:var(--radius);padding:16px 24px;box-shadow:var(--shadow-md);white-space:nowrap;display:flex;align-items:center;gap:12px;">
+            <span style="font-size:1.5rem">🏆</span>
+            <div>
+              <div style="font-weight:700;font-size:.9rem">Avalado por veterinarios</div>
+              <div style="font-size:.75rem;color:var(--muted)">Recetas con validación nutricional</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section>
+    <div class="container">
+      <div class="section-header" data-animate>
+        <span class="section-label">Lo que dicen</span>
+        <h2>Perrihijos felices, dueños tranquilos</h2>
+      </div>
+      <div class="testimonials-grid">
+        <div class="testi-card" data-animate>
+          <div class="testi-stars">★★★★★</div>
+          <p class="testi-text">"Desde que cambié a Hueso Blanco, Luna tiene el pelo más brillante y ya no tiene los problemas digestivos de antes. La comida llega siempre puntual y fresca."</p>
+          <div class="testi-author">
+            <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&q=80&auto=format&fit=crop&face" alt="Valeria R." class="testi-avatar"/>
+            <div>
+              <div class="testi-name">Valeria R.</div>
+              <div class="testi-dog">Mamá de Luna 🐩 · Plan XS/S</div>
+            </div>
+          </div>
+        </div>
+        <div class="testi-card" data-animate>
+          <div class="testi-stars">★★★★★</div>
+          <p class="testi-text">"Me facilitó la vida al 100%. Ya no tengo que pensar qué le doy de comer a Max. Solo abro la puerta y listo. Él está más activo y feliz que nunca."</p>
+          <div class="testi-author">
+            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&q=80&auto=format&fit=crop&face" alt="Carlos M." class="testi-avatar"/>
+            <div>
+              <div class="testi-name">Carlos M.</div>
+              <div class="testi-dog">Papá de Max 🐕 · Plan M</div>
+            </div>
+          </div>
+        </div>
+        <div class="testi-card" data-animate>
+          <div class="testi-stars">★★★★★</div>
+          <p class="testi-text">"Mi veterinario notó la mejora en la próxima consulta. Thor bajó de peso y tiene mucha más energía. La plataforma es súper intuitiva para gestionar todo."</p>
+          <div class="testi-author">
+            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&q=80&auto=format&fit=crop&face" alt="Sofía T." class="testi-avatar"/>
+            <div>
+              <div class="testi-name">Sofía T.</div>
+              <div class="testi-dog">Mamá de Thor 🦮 · Plan XL</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <div class="cta-section">
+    <span class="section-label">Empieza hoy</span>
+    <h2>Tu perro merece lo mejor</h2>
+    <p>Crea el perfil de tu mascota en 2 minutos y recibe tu primer pedido esta semana.</p>
+    <div class="cta-actions">
+      <a href="planes.html"        class="btn btn-primary btn-lg">Ver planes →</a>
+      <a href="perfil-mascota.html" class="btn btn-secondary btn-lg">Crear perfil de mascota</a>
+    </div>
+  </div>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo">🦴 Hueso Blanco</div>
+        <p style="font-size:.9rem;line-height:1.7;max-width:280px">Comida natural, fresca y personalizada para tu mejor amigo. Entregada en tu puerta.</p>
+        <div style="display:flex;gap:12px;margin-top:20px">
+          <a href="#" style="width:36px;height:36px;background:rgba(255,255,255,.1);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem">📸</a>
+          <a href="#" style="width:36px;height:36px;background:rgba(255,255,255,.1);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem">🐦</a>
+          <a href="#" style="width:36px;height:36px;background:rgba(255,255,255,.1);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem">📘</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Producto</h4>
+        <a href="planes.html">Planes</a>
+        <a href="cronograma.html">Menú semanal</a>
+        <a href="perfil-mascota.html">Perfil de mascota</a>
+      </div>
+      <div class="footer-col">
+        <h4>Empresa</h4>
+        <a href="#">Nosotros</a>
+        <a href="#">Blog</a>
+        <a href="#">Nutrición canina</a>
+      </div>
+      <div class="footer-col">
+        <h4>Soporte</h4>
+        <a href="#">Centro de ayuda</a>
+        <a href="#">WhatsApp</a>
+        <a href="#">Términos</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Hueso Blanco. Todos los derechos reservados.</span>
+      <span>🐾 Hecho con amor en Lima, Perú</span>
+    </div>
+  </div>
+</footer>
+
+<div id="global-toast" class="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

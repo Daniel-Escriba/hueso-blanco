@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Iniciar sesión — Hueso Blanco</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    body { background: linear-gradient(135deg, var(--green-pale) 0%, var(--amber-light) 100%); min-height: 100vh; }
+
+    .auth-wrapper {
+      min-height: 100vh; display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding-top: 68px;
+    }
+
+    /* Left panel */
+    .auth-left {
+      background: var(--green);
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      padding: 64px 48px; text-align: center; color: var(--white);
+    }
+    .auth-left .big-emoji { font-size: 5rem; margin-bottom: 24px; animation: float 3s ease-in-out infinite; }
+    .auth-left h2 { font-size: clamp(1.6rem, 2.5vw, 2.2rem); margin-bottom: 16px; color: var(--white); }
+    .auth-left p  { color: rgba(255,255,255,.8); font-size: 1rem; line-height: 1.7; max-width: 340px; }
+    .auth-perks { list-style: none; margin-top: 36px; text-align: left; }
+    .auth-perks li {
+      display: flex; align-items: center; gap: 12px;
+      color: rgba(255,255,255,.9); font-size: .9rem;
+      margin-bottom: 14px;
+    }
+    .auth-perks .icon {
+      width: 34px; height: 34px;
+      background: rgba(255,255,255,.15); border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; flex-shrink: 0;
+    }
+    .auth-testimonial {
+      margin-top: 40px; background: rgba(255,255,255,.12);
+      border-radius: var(--radius); padding: 20px 24px;
+      border: 1px solid rgba(255,255,255,.2);
+    }
+    .auth-testimonial p { font-style: italic; font-size: .88rem; margin-bottom: 14px; color: rgba(255,255,255,.9); }
+    .auth-testimonial .author { display: flex; align-items: center; gap: 10px; }
+    .auth-testimonial .avatar {
+      width: 38px; height: 38px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,.4); object-fit: cover;
+    }
+    .auth-testimonial .name { font-weight: 700; font-size: .85rem; }
+    .auth-testimonial .role { font-size: .75rem; opacity: .75; }
+
+    /* Right panel */
+    .auth-right {
+      display: flex; align-items: center; justify-content: center;
+      padding: 48px 40px;
+    }
+    .auth-box {
+      width: 100%; max-width: 440px;
+      background: var(--white); border-radius: 20px;
+      padding: 40px; box-shadow: var(--shadow-lg);
+      animation: scaleIn .4s ease;
+    }
+    .auth-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'Fraunces', serif; font-size: 1.3rem; font-weight: 800;
+      color: var(--green); margin-bottom: 28px;
+    }
+    .auth-logo .logo-icon { width: 34px; height: 34px; background: var(--green); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+
+    /* Tabs */
+    .auth-tabs {
+      display: flex; background: var(--green-pale);
+      border-radius: 10px; padding: 4px; margin-bottom: 28px; gap: 4px;
+    }
+    .auth-tab {
+      flex: 1; padding: 10px; border-radius: 7px;
+      font-size: .9rem; font-weight: 600;
+      border: none; background: none; cursor: pointer;
+      transition: var(--transition); color: var(--muted);
+    }
+    .auth-tab.active { background: var(--white); color: var(--green); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+
+    .auth-form { display: none; }
+    .auth-form.active { display: block; }
+
+    .divider {
+      display: flex; align-items: center; gap: 12px;
+      margin: 20px 0; color: var(--muted); font-size: .82rem;
+    }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    .social-btn {
+      width: 100%; padding: 12px; border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border); background: var(--white);
+      font-size: .9rem; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      transition: var(--transition); color: var(--dark); margin-bottom: 10px;
+    }
+    .social-btn:hover { background: var(--green-pale); border-color: var(--green); }
+
+    .auth-switch { text-align: center; font-size: .85rem; color: var(--muted); margin-top: 20px; }
+    .auth-switch a { color: var(--green); font-weight: 600; }
+
+    .show-pass {
+      position: relative;
+    }
+    .show-pass input { padding-right: 44px; }
+    .show-pass .eye-btn {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer; font-size: 1rem; color: var(--muted);
+    }
+    .forgot { font-size: .82rem; color: var(--green); font-weight: 600; float: right; margin-bottom: 6px; }
+    .password-strength { height: 4px; border-radius: 2px; background: var(--border); margin-top: 8px; overflow: hidden; }
+    .password-strength .bar { height: 100%; width: 0%; border-radius: 2px; transition: width .3s, background .3s; }
+    .strength-label { font-size: .75rem; color: var(--muted); margin-top: 4px; }
+
+    @media (max-width: 860px) {
+      .auth-wrapper { grid-template-columns: 1fr; }
+      .auth-left { display: none; }
+      .auth-right { padding: 24px 16px; }
+      .auth-box { padding: 28px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo"><span class="logo-icon">🦴</span>Hueso Blanco</a>
+    <div class="nav-links">
+      <a href="index.html">Inicio</a>
+      <a href="planes.html">Planes</a>
+      <a href="cronograma.html">Menú</a>
+      <a href="perfil-mascota.html">Mi mascota</a>
+    </div>
+    <div class="nav-cta">
+      <a href="login.html" class="btn-nav-login active">Iniciar sesión</a>
+      <a href="planes.html" class="btn-nav-primary">Ver planes</a>
+    </div>
+    <button class="nav-hamburger" aria-label="Menú"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div class="auth-wrapper">
+  <!-- LEFT PANEL -->
+  <div class="auth-left">
+    <div class="big-emoji">🐾</div>
+    <h2>Tu perrihijo te lo agradecerá</h2>
+    <p>Únete a más de 500 familias que ya alimentan a sus perros con comida natural, fresca y personalizada.</p>
+    <ul class="auth-perks">
+      <li><span class="icon">🥩</span>Comida BARF fresca cada semana</li>
+      <li><span class="icon">🚚</span>Delivery programado a tu puerta</li>
+      <li><span class="icon">🔬</span>Validado por veterinarios</li>
+      <li><span class="icon">📱</span>Plataforma digital simple</li>
+    </ul>
+    <div class="auth-testimonial">
+      <p>"Luna está más saludable y feliz que nunca. La mejor decisión que tomé como dueña."</p>
+      <div class="author">
+        <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&q=80&auto=format&fit=crop&face" alt="Valeria" class="avatar"/>
+        <div>
+          <div class="name">Valeria R.</div>
+          <div class="role">Mamá de Luna 🐩 · Plan XS/S</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="auth-right">
+    <div class="auth-box">
+      <div class="auth-logo">
+        <span class="logo-icon">🦴</span>
+        Hueso Blanco
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchTab('login')">Iniciar sesión</button>
+        <button class="auth-tab" onclick="switchTab('register')">Crear cuenta</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="form-login" class="auth-form active">
+        <button class="social-btn" onclick="socialLogin('Google')">
+          <span>🔵</span> Continuar con Google
+        </button>
+        <button class="social-btn" onclick="socialLogin('Facebook')">
+          <span>📘</span> Continuar con Facebook
+        </button>
+        <div class="divider">o con tu correo</div>
+        <div class="form-group">
+          <label class="form-label">Correo electrónico</label>
+          <input type="email" class="form-control" placeholder="hola@email.com" id="login-email"/>
+        </div>
+        <div class="form-group">
+          <a href="#" class="forgot" onclick="forgotPw(event)">¿Olvidaste tu contraseña?</a>
+          <label class="form-label">Contraseña</label>
+          <div class="show-pass">
+            <input type="password" class="form-control" placeholder="••••••••" id="login-pass"/>
+            <button class="eye-btn" onclick="togglePass('login-pass', this)" type="button">👁</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:20px">
+          <input type="checkbox" id="remember" style="accent-color:var(--green)"/>
+          <label for="remember" style="font-size:.85rem;color:var(--mid)">Mantener sesión iniciada</label>
+        </div>
+        <button class="btn btn-primary btn-full btn-lg" onclick="doLogin()">Iniciar sesión →</button>
+        <div class="auth-switch">¿No tienes cuenta? <a href="#" onclick="switchTab('register');return false;">Créala gratis</a></div>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div id="form-register" class="auth-form">
+        <button class="social-btn" onclick="socialLogin('Google')">
+          <span>🔵</span> Registrarse con Google
+        </button>
+        <div class="divider">o con tu correo</div>
+        <div class="grid-2" style="gap:12px">
+          <div class="form-group" style="margin-bottom:0">
+            <label class="form-label">Nombre</label>
+            <input type="text" class="form-control" placeholder="María" id="reg-fname"/>
+          </div>
+          <div class="form-group" style="margin-bottom:0">
+            <label class="form-label">Apellido</label>
+            <input type="text" class="form-control" placeholder="García" id="reg-lname"/>
+          </div>
+        </div>
+        <div class="form-group" style="margin-top:16px">
+          <label class="form-label">Correo electrónico</label>
+          <input type="email" class="form-control" placeholder="hola@email.com" id="reg-email"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Teléfono / WhatsApp</label>
+          <input type="tel" class="form-control" placeholder="+51 999 000 000" id="reg-phone"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Contraseña</label>
+          <div class="show-pass">
+            <input type="password" class="form-control" placeholder="Mínimo 8 caracteres" id="reg-pass" oninput="checkStrength(this.value)"/>
+            <button class="eye-btn" onclick="togglePass('reg-pass', this)" type="button">👁</button>
+          </div>
+          <div class="password-strength"><div class="bar" id="strength-bar"></div></div>
+          <div class="strength-label" id="strength-label">Introduce una contraseña</div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:20px">
+          <input type="checkbox" id="terms" style="accent-color:var(--green);margin-top:3px"/>
+          <label for="terms" style="font-size:.82rem;color:var(--mid);line-height:1.5">Acepto los <a href="#" style="color:var(--green)">Términos de servicio</a> y la <a href="#" style="color:var(--green)">Política de privacidad</a></label>
+        </div>
+        <button class="btn btn-primary btn-full btn-lg" onclick="doRegister()">Crear cuenta →</button>
+        <div class="auth-switch">¿Ya tienes cuenta? <a href="#" onclick="switchTab('login');return false;">Inicia sesión</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="global-toast" class="toast"></div>
+<script src="app.js"></script>
+<script>
+  function switchTab(tab) {
+    document.querySelectorAll('.auth-tab').forEach((t, i) => {
+      t.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register'));
+    });
+    document.getElementById('form-login').classList.toggle('active', tab === 'login');
+    document.getElementById('form-register').classList.toggle('active', tab === 'register');
+  }
+
+  function togglePass(id, btn) {
+    const inp = document.getElementById(id);
+    if (inp.type === 'password') { inp.type = 'text'; btn.textContent = '🙈'; }
+    else { inp.type = 'password'; btn.textContent = '👁'; }
+  }
+
+  function checkStrength(val) {
+    const bar = document.getElementById('strength-bar');
+    const lbl = document.getElementById('strength-label');
+    let score = 0;
+    if (val.length >= 8) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+    const levels = [
+      { w: '25%', bg: '#ef4444', txt: '🔴 Muy débil' },
+      { w: '50%', bg: '#f59e0b', txt: '🟡 Débil' },
+      { w: '75%', bg: '#3b82f6', txt: '🔵 Buena' },
+      { w: '100%',bg: '#22c55e', txt: '🟢 Fuerte' },
+    ];
+    const l = levels[Math.max(0, score - 1)] || levels[0];
+    bar.style.width = val ? l.w : '0%';
+    bar.style.background = l.bg;
+    lbl.textContent = val ? l.txt : 'Introduce una contraseña';
+  }
+
+  function doLogin() {
+    const email = document.getElementById('login-email').value.trim();
+    const pass  = document.getElementById('login-pass').value;
+    if (!email || !pass) { showToast('Completa tu correo y contraseña.'); return; }
+    // Simulate login
+    auth.login({ name: email.split('@')[0].replace(/[._]/g, ' '), email });
+    showToast('¡Bienvenido de vuelta! 🐾');
+    setTimeout(() => window.location.href = 'perfil-mascota.html', 1500);
+  }
+
+  function doRegister() {
+    const fname = document.getElementById('reg-fname').value.trim();
+    const lname = document.getElementById('reg-lname').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const pass  = document.getElementById('reg-pass').value;
+    const terms = document.getElementById('terms').checked;
+    if (!fname || !email || !pass) { showToast('Completa todos los campos requeridos.'); return; }
+    if (!terms) { showToast('Debes aceptar los términos de servicio.'); return; }
+    auth.login({ name: `${fname} ${lname}`, email });
+    showToast('¡Cuenta creada! Bienvenido a Hueso Blanco 🦴');
+    setTimeout(() => window.location.href = 'perfil-mascota.html', 1500);
+  }
+
+  function socialLogin(provider) {
+    showToast(`Conectando con ${provider}...`);
+    setTimeout(() => {
+      auth.login({ name: 'Usuario ' + provider, email: `usuario@${provider.toLowerCase()}.com` });
+      showToast('¡Sesión iniciada! 🐾');
+      setTimeout(() => window.location.href = 'perfil-mascota.html', 1200);
+    }, 1200);
+  }
+
+  function forgotPw(e) {
+    e.preventDefault();
+    const email = document.getElementById('login-email').value.trim();
+    showToast(email ? `Enviamos el enlace a ${email}` : 'Ingresa tu correo primero.');
+  }
+</script>
+</body>
+</html>

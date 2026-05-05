@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Perfil de Mascota — Hueso Blanco</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    /* ---- Layout ---- */
+    .profile-layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 32px;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 120px 24px 80px;
+    }
+
+    /* ---- Sidebar ---- */
+    .profile-sidebar {}
+    .pet-card {
+      background: var(--white); border-radius: 20px;
+      border: 1px solid var(--border); padding: 32px;
+      text-align: center; box-shadow: var(--shadow-sm);
+      position: sticky; top: 96px;
+    }
+    .pet-avatar {
+      width: 110px; height: 110px; border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid var(--green-pale);
+      margin: 0 auto 16px;
+      cursor: pointer; transition: var(--transition);
+    }
+    .pet-avatar:hover { border-color: var(--green); transform: scale(1.04); }
+    .pet-avatar-placeholder {
+      width: 110px; height: 110px; border-radius: 50%;
+      background: var(--green-pale); border: 4px dashed var(--green);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3rem; margin: 0 auto 16px; cursor: pointer;
+      transition: var(--transition);
+    }
+    .pet-avatar-placeholder:hover { background: #d4e8d4; }
+    .pet-name { font-family: 'Fraunces', serif; font-size: 1.6rem; font-weight: 800; color: var(--dark); margin-bottom: 4px; }
+    .pet-breed { font-size: 0.88rem; color: var(--muted); margin-bottom: 16px; }
+    .pet-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0; }
+    .pet-stat-box { background: var(--green-pale); border-radius: 10px; padding: 12px; }
+    .pet-stat-box .val { font-weight: 800; font-size: 1.1rem; color: var(--green); }
+    .pet-stat-box .key { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .pet-plan { background: var(--amber-light); border-radius: 10px; padding: 14px; margin-top: 8px; }
+    .pet-plan .plan-lbl { font-size: .75rem; color: var(--amber); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+    .pet-plan .plan-val { font-weight: 800; color: var(--brown); font-size: 1rem; margin-top: 2px; }
+
+    /* ---- Main content ---- */
+    .profile-main {}
+    .section-title {
+      font-family: 'Fraunces', serif;
+      font-size: 1.3rem; font-weight: 700;
+      color: var(--dark); margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--green-pale);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .profile-section { background: var(--white); border-radius: 20px; border: 1px solid var(--border); padding: 28px; margin-bottom: 24px; box-shadow: var(--shadow-sm); }
+
+    /* Progress bar */
+    .progress-wrap { margin-bottom: 28px; }
+    .progress-label { display: flex; justify-content: space-between; font-size: .82rem; color: var(--muted); margin-bottom: 8px; }
+    .progress-label span { color: var(--green); font-weight: 700; }
+    .progress-track { height: 8px; background: var(--border); border-radius: 100px; overflow: hidden; }
+    .progress-fill  { height: 100%; border-radius: 100px; background: linear-gradient(90deg, var(--green), var(--amber)); transition: width .5s ease; }
+
+    /* Avatar selector */
+    .avatar-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 20px;
+    }
+    .avatar-option {
+      aspect-ratio: 1; border-radius: 50%; overflow: hidden;
+      border: 3px solid transparent; cursor: pointer;
+      transition: var(--transition);
+    }
+    .avatar-option img { width: 100%; height: 100%; object-fit: cover; }
+    .avatar-option.selected { border-color: var(--green); box-shadow: 0 0 0 3px rgba(44,95,46,.2); }
+    .avatar-option:hover { border-color: var(--green-light); }
+
+    /* Allergy tags */
+    .tag-input-wrap { display: flex; flex-wrap: wrap; gap: 8px; min-height: 44px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px; align-items: center; cursor: text; background: var(--white); transition: var(--transition); }
+    .tag-input-wrap:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px rgba(44,95,46,.12); }
+    .tag { background: var(--amber-light); color: var(--amber); padding: 4px 10px; border-radius: 100px; font-size: .8rem; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .tag .rm { cursor: pointer; opacity: .6; font-size: .9rem; }
+    .tag .rm:hover { opacity: 1; }
+    .tag-real-input { border: none; outline: none; font-size: .9rem; font-family: inherit; min-width: 120px; flex: 1; }
+
+    /* Health indicators */
+    .health-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .health-item { text-align: center; }
+    .health-circle {
+      width: 72px; height: 72px; border-radius: 50%;
+      border: 3px solid var(--border); background: var(--white);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; margin: 0 auto 8px; cursor: pointer;
+      transition: var(--transition);
+    }
+    .health-circle.active { border-color: var(--green); background: var(--green-pale); }
+    .health-circle:hover { border-color: var(--green-light); }
+    .health-lbl { font-size: .78rem; color: var(--muted); }
+
+    /* Activity slider */
+    .activity-slider { display: flex; gap: 12px; }
+    .activity-opt {
+      flex: 1; padding: 12px; border-radius: var(--radius-sm);
+      border: 2px solid var(--border); cursor: pointer;
+      text-align: center; font-size: .82rem; font-weight: 600;
+      transition: var(--transition); color: var(--mid);
+    }
+    .activity-opt .emoji { font-size: 1.4rem; display: block; margin-bottom: 4px; }
+    .activity-opt:hover, .activity-opt.selected { border-color: var(--green); background: var(--green-pale); color: var(--green); }
+
+    /* Action buttons */
+    .profile-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 8px; flex-wrap: wrap; }
+
+    @media (max-width: 900px) {
+      .profile-layout { grid-template-columns: 1fr; padding-top: 88px; }
+      .pet-card { position: static; }
+      .health-grid { grid-template-columns: repeat(2, 1fr); }
+      .avatar-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (max-width: 500px) {
+      .activity-slider { flex-direction: column; }
+      .avatar-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo"><span class="logo-icon">🦴</span>Hueso Blanco</a>
+    <div class="nav-links">
+      <a href="index.html">Inicio</a>
+      <a href="planes.html">Planes</a>
+      <a href="cronograma.html">Menú</a>
+      <a href="perfil-mascota.html" class="active">Mi mascota</a>
+    </div>
+    <div class="nav-cta">
+      <a href="login.html" class="btn-nav-login">Iniciar sesión</a>
+      <a href="planes.html" class="btn-nav-primary">Ver planes</a>
+    </div>
+    <button class="nav-hamburger" aria-label="Menú"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div class="profile-layout">
+  <!-- SIDEBAR -->
+  <aside class="profile-sidebar">
+    <div class="pet-card">
+      <div id="avatar-display" class="pet-avatar-placeholder" onclick="document.getElementById('avatar-section').scrollIntoView({behavior:'smooth'})">🐕</div>
+      <div class="pet-name" id="display-name">Tu perrihijo</div>
+      <div class="pet-breed" id="display-breed">Completa el perfil abajo</div>
+      <div class="pet-stats">
+        <div class="pet-stat-box"><div class="val" id="display-age">—</div><div class="key">Edad</div></div>
+        <div class="pet-stat-box"><div class="val" id="display-weight">—</div><div class="key">Peso</div></div>
+        <div class="pet-stat-box"><div class="val" id="display-sex">—</div><div class="key">Sexo</div></div>
+        <div class="pet-stat-box"><div class="val" id="display-size">—</div><div class="key">Plan</div></div>
+      </div>
+      <div class="pet-plan">
+        <div class="plan-lbl">Plan activo</div>
+        <div class="plan-val" id="display-plan">Sin plan</div>
+      </div>
+      <div style="margin-top:20px;display:flex;flex-direction:column;gap:8px">
+        <a href="cronograma.html" class="btn btn-primary" style="font-size:.88rem;padding:11px">Ver menú semanal →</a>
+        <a href="planes.html" class="btn btn-secondary" style="font-size:.88rem;padding:11px">Cambiar plan</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="profile-main">
+    <!-- Progress -->
+    <div class="progress-wrap" data-animate>
+      <div class="progress-label">Completar perfil <span id="pct-label">0%</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+
+    <!-- Avatar selection -->
+    <div class="profile-section" id="avatar-section" data-animate>
+      <div class="section-title">📸 Foto de tu mascota</div>
+      <p style="font-size:.88rem;color:var(--muted);margin-bottom:20px">Elige una foto de referencia o sube la tuya.</p>
+      <div class="avatar-grid" id="avatar-grid">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- Basic info -->
+    <div class="profile-section" data-animate>
+      <div class="section-title">🐾 Información básica</div>
+      <div class="grid-2" style="gap:16px">
+        <div class="form-group">
+          <label class="form-label">Nombre de tu perro *</label>
+          <input type="text" class="form-control" placeholder="Ej. Luna, Max, Thor" id="pet-name" oninput="updatePreview()"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Raza *</label>
+          <input type="text" class="form-control" list="breeds-list" placeholder="Ej. Golden Retriever" id="pet-breed" oninput="updatePreview()"/>
+          <datalist id="breeds-list">
+            <option>Golden Retriever</option><option>Labrador</option>
+            <option>Beagle</option><option>Poodle</option>
+            <option>Bulldog</option><option>Pastor Alemán</option>
+            <option>Chihuahua</option><option>Dachshund</option>
+            <option>Rottweiler</option><option>Mestizo</option>
+          </datalist>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Edad *</label>
+          <div style="display:flex;gap:8px">
+            <input type="number" class="form-control" placeholder="2" id="pet-age-num" min="0" max="20" style="flex:1" oninput="updatePreview()"/>
+            <select class="form-control" id="pet-age-unit" style="flex:1" onchange="updatePreview()">
+              <option value="años">años</option>
+              <option value="meses">meses</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Peso actual (kg) *</label>
+          <input type="number" class="form-control" placeholder="8.5" step="0.1" min="0.5" id="pet-weight" oninput="updatePreview()"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Sexo *</label>
+          <select class="form-control" id="pet-sex" onchange="updatePreview()">
+            <option value="">Selecciona...</option>
+            <option value="Macho">Macho</option>
+            <option value="Hembra">Hembra</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Estado reproductivo</label>
+          <select class="form-control" id="pet-repro">
+            <option value="">Selecciona...</option>
+            <option>Esterilizado/a</option>
+            <option>Entero/a</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Health -->
+    <div class="profile-section" data-animate>
+      <div class="section-title">❤️ Salud y condición física</div>
+      <div class="form-group">
+        <label class="form-label">Condición corporal (haz clic)</label>
+        <div class="health-grid">
+          <div class="health-item">
+            <div class="health-circle" onclick="selectCondition(this, 'Muy delgado')">🦴</div>
+            <div class="health-lbl">Muy delgado</div>
+          </div>
+          <div class="health-item">
+            <div class="health-circle" onclick="selectCondition(this, 'Delgado')">😐</div>
+            <div class="health-lbl">Algo delgado</div>
+          </div>
+          <div class="health-item">
+            <div class="health-circle active" onclick="selectCondition(this, 'Ideal')">😊</div>
+            <div class="health-lbl">Ideal</div>
+          </div>
+          <div class="health-item">
+            <div class="health-circle" onclick="selectCondition(this, 'Sobrepeso')">😟</div>
+            <div class="health-lbl">Sobrepeso</div>
+          </div>
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:24px">
+        <label class="form-label">Nivel de actividad</label>
+        <div class="activity-slider">
+          <div class="activity-opt" onclick="selectActivity(this)"><span class="emoji">😴</span>Sedentario</div>
+          <div class="activity-opt selected" onclick="selectActivity(this)"><span class="emoji">🚶</span>Moderado</div>
+          <div class="activity-opt" onclick="selectActivity(this)"><span class="emoji">🏃</span>Activo</div>
+          <div class="activity-opt" onclick="selectActivity(this)"><span class="emoji">⚡</span>Muy activo</div>
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:20px">
+        <label class="form-label">Objetivo nutricional</label>
+        <select class="form-control" id="pet-goal">
+          <option>Mantener peso actual</option>
+          <option>Reducir peso</option>
+          <option>Ganar masa muscular</option>
+          <option>Recuperación post-enfermedad</option>
+          <option>Senior — soporte articular y renal</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Allergies -->
+    <div class="profile-section" data-animate>
+      <div class="section-title">⚠️ Alergias e intolerancias</div>
+      <p style="font-size:.88rem;color:var(--muted);margin-bottom:16px">Escribe un ingrediente y presiona Enter o coma para añadirlo.</p>
+      <div class="tag-input-wrap" id="tag-wrap" onclick="document.getElementById('tag-real-input').focus()">
+        <input type="text" id="tag-real-input" class="tag-real-input" placeholder="Ej. pollo, trigo, lactosa…" onkeydown="handleTagInput(event)"/>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
+        <button class="badge badge-amber" style="cursor:pointer;border:none;background:var(--amber-light)" onclick="addTag('Pollo')">+ Pollo</button>
+        <button class="badge badge-amber" style="cursor:pointer;border:none;background:var(--amber-light)" onclick="addTag('Trigo')">+ Trigo</button>
+        <button class="badge badge-amber" style="cursor:pointer;border:none;background:var(--amber-light)" onclick="addTag('Lactosa')">+ Lactosa</button>
+        <button class="badge badge-amber" style="cursor:pointer;border:none;background:var(--amber-light)" onclick="addTag('Soja')">+ Soja</button>
+        <button class="badge badge-amber" style="cursor:pointer;border:none;background:var(--amber-light)" onclick="addTag('Maíz')">+ Maíz</button>
+      </div>
+    </div>
+
+    <!-- Medical notes -->
+    <div class="profile-section" data-animate>
+      <div class="section-title">🏥 Notas médicas</div>
+      <div class="form-group">
+        <label class="form-label">¿Tu perro tiene alguna condición médica diagnosticada?</label>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px" id="condition-pills">
+          <button class="badge badge-green" style="cursor:pointer;border:none;padding:8px 14px;font-size:.82rem" onclick="toggleCondition(this)">Ninguna</button>
+          <button class="badge badge-green" style="cursor:pointer;border:none;padding:8px 14px;font-size:.82rem;background:var(--green-pale)" onclick="toggleCondition(this)">Insuficiencia renal</button>
+          <button class="badge badge-green" style="cursor:pointer;border:none;padding:8px 14px;font-size:.82rem;background:var(--green-pale)" onclick="toggleCondition(this)">Diabetes</button>
+          <button class="badge badge-green" style="cursor:pointer;border:none;padding:8px 14px;font-size:.82rem;background:var(--green-pale)" onclick="toggleCondition(this)">Problemas digestivos</button>
+          <button class="badge badge-green" style="cursor:pointer;border:none;padding:8px 14px;font-size:.82rem;background:var(--green-pale)" onclick="toggleCondition(this)">Artritis</button>
+          <button class="badge badge-green" style="cursor:pointer;border:none;padding:8px 14px;font-size:.82rem;background:var(--green-pale)" onclick="toggleCondition(this)">Obesidad</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notas adicionales para el nutricionista</label>
+        <textarea class="form-control" rows="3" placeholder="Ej. toma medicamentos, visita al veterinario reciente, preferencias…" id="pet-notes" style="resize:vertical"></textarea>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="profile-actions" data-animate>
+      <button class="btn btn-secondary" onclick="clearForm()">Limpiar</button>
+      <button class="btn btn-primary btn-lg" onclick="saveProfile()">Guardar perfil y ver menú →</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div><div class="footer-logo">🦴 Hueso Blanco</div><p style="font-size:.9rem;max-width:280px">Comida natural para tu perrihijo.</p></div>
+      <div class="footer-col"><h4>Producto</h4><a href="planes.html">Planes</a><a href="cronograma.html">Menú</a></div>
+      <div class="footer-col"><h4>Soporte</h4><a href="#">WhatsApp</a><a href="#">Términos</a></div>
+      <div class="footer-col"><h4>Empresa</h4><a href="#">Nosotros</a></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 Hueso Blanco.</span><span>🐾 Lima, Perú</span></div>
+  </div>
+</footer>
+
+<div id="global-toast" class="toast"></div>
+<script src="app.js"></script>
+<script>
+// ---- Avatars ----
+const avatarUrls = [
+  'https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=120&q=80&fit=crop',
+  'https://images.unsplash.com/photo-1552053831-71594a27632d?w=120&q=80&fit=crop',
+  'https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?w=120&q=80&fit=crop',
+  'https://images.unsplash.com/photo-1518020382113-a7e8fc38eac9?w=120&q=80&fit=crop',
+  'https://images.unsplash.com/photo-1596492784531-6e6eb5ea9993?w=120&q=80&fit=crop',
+  'https://images.unsplash.com/photo-1601758228041-f3b2795255f1?w=120&q=80&fit=crop',
+  'https://images.unsplash.com/photo-1583511655826-05700d52f4d9?w=120&q=80&fit=crop',
+  'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?w=120&q=80&fit=crop',
+  'https://images.unsplash.com/photo-1477884213360-7e9d7dcc1e48?w=120&q=80&fit=crop',
+  'https://images.unsplash.com/photo-1530281700549-e82e7bf110d6?w=120&q=80&fit=crop',
+];
+const grid = document.getElementById('avatar-grid');
+let selectedAvatar = null;
+avatarUrls.forEach((url, i) => {
+  const div = document.createElement('div');
+  div.className = 'avatar-option';
+  div.innerHTML = `<img src="${url}" alt="Perro ${i+1}" loading="lazy"/>`;
+  div.onclick = () => selectAvatar(div, url);
+  grid.appendChild(div);
+});
+
+function selectAvatar(el, url) {
+  document.querySelectorAll('.avatar-option').forEach(a => a.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedAvatar = url;
+  const disp = document.getElementById('avatar-display');
+  disp.outerHTML = `<img src="${url}" alt="Avatar" class="pet-avatar" id="avatar-display" onclick="document.getElementById('avatar-section').scrollIntoView({behavior:'smooth'})"/>`;
+  updateProgress();
+}
+
+// ---- Tags ----
+const tags = [];
+function handleTagInput(e) {
+  if (e.key === 'Enter' || e.key === ',') {
+    e.preventDefault();
+    const val = e.target.value.trim().replace(/,$/, '');
+    if (val) addTag(val);
+    e.target.value = '';
+  }
+}
+function addTag(val) {
+  if (tags.includes(val)) return;
+  tags.push(val);
+  renderTags();
+  updateProgress();
+}
+function removeTag(val) {
+  const i = tags.indexOf(val);
+  if (i > -1) { tags.splice(i, 1); renderTags(); }
+}
+function renderTags() {
+  const wrap = document.getElementById('tag-wrap');
+  wrap.querySelectorAll('.tag').forEach(t => t.remove());
+  tags.forEach(t => {
+    const span = document.createElement('span');
+    span.className = 'tag';
+    span.innerHTML = `${t} <span class="rm" onclick="removeTag('${t}')">✕</span>`;
+    wrap.insertBefore(span, wrap.querySelector('input'));
+  });
+}
+
+// ---- Selections ----
+function selectCondition(el, label) {
+  document.querySelectorAll('.health-circle').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  updateProgress();
+}
+function selectActivity(el) {
+  document.querySelectorAll('.activity-opt').forEach(a => a.classList.remove('selected'));
+  el.classList.add('selected');
+  updateProgress();
+}
+function toggleCondition(el) {
+  el.style.background = el.style.background === 'var(--green)' ? 'var(--green-pale)' : 'var(--green)';
+  el.style.color = el.style.color === 'var(--white)' ? 'var(--green)' : 'var(--white)';
+}
+
+// ---- Preview ----
+function updatePreview() {
+  const name   = document.getElementById('pet-name').value || 'Tu perrihijo';
+  const breed  = document.getElementById('pet-breed').value || 'Completa el perfil abajo';
+  const age    = document.getElementById('pet-age-num').value;
+  const unit   = document.getElementById('pet-age-unit').value;
+  const weight = document.getElementById('pet-weight').value;
+  const sex    = document.getElementById('pet-sex').value;
+
+  document.getElementById('display-name').textContent  = name;
+  document.getElementById('display-breed').textContent = breed;
+  document.getElementById('display-age').textContent   = age ? `${age} ${unit}` : '—';
+  document.getElementById('display-weight').textContent= weight ? `${weight} kg` : '—';
+  document.getElementById('display-sex').textContent   = sex || '—';
+
+  // Auto-plan
+  const w = parseFloat(weight);
+  let plan = 'Sin plan';
+  let size = '—';
+  if (!isNaN(w)) {
+    if (w <= 7)   { plan = 'XS / S  · S/ 249/mes'; size = 'XS/S'; }
+    else if (w <= 15) { plan = 'M · S/ 349/mes'; size = 'M'; }
+    else if (w <= 25) { plan = 'L · S/ 469/mes'; size = 'L'; }
+    else              { plan = 'XL · S/ 589/mes'; size = 'XL'; }
+  }
+  document.getElementById('display-plan').textContent = plan;
+  document.getElementById('display-size').textContent = size;
+  updateProgress();
+}
+
+function updateProgress() {
+  const fields = [
+    !!selectedAvatar,
+    !!document.getElementById('pet-name').value,
+    !!document.getElementById('pet-breed').value,
+    !!document.getElementById('pet-age-num').value,
+    !!document.getElementById('pet-weight').value,
+    !!document.getElementById('pet-sex').value,
+  ];
+  const pct = Math.round((fields.filter(Boolean).length / fields.length) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('pct-label').textContent = pct + '%';
+}
+
+function saveProfile() {
+  const name   = document.getElementById('pet-name').value.trim();
+  const breed  = document.getElementById('pet-breed').value.trim();
+  const weight = document.getElementById('pet-weight').value;
+  if (!name || !breed || !weight) { showToast('Completa nombre, raza y peso para continuar.'); return; }
+  petStore.save({ name, breed, weight, avatarUrl: selectedAvatar, allergies: [...tags] });
+  showToast('Perfil guardado. Cargando tu menú semanal…');
+  setTimeout(() => window.location.href = 'cronograma.html', 1800);
+}
+
+function clearForm() {
+  if (!confirm('¿Deseas limpiar todos los campos?')) return;
+  petStore.clear();
+  location.reload();
+}
+
+// Load saved
+window.addEventListener('load', () => {
+  const pet = petStore.get();
+  if (pet) {
+    if (pet.name)    { document.getElementById('pet-name').value = pet.name; }
+    if (pet.breed)   { document.getElementById('pet-breed').value = pet.breed; }
+    if (pet.weight)  { document.getElementById('pet-weight').value = pet.weight; }
+    if (pet.avatarUrl) {
+      // select matching avatar
+      document.querySelectorAll('.avatar-option img').forEach(img => {
+        if (img.src === pet.avatarUrl) img.parentElement.click();
+      });
+    }
+    if (pet.allergies) pet.allergies.forEach(a => addTag(a));
+    updatePreview();
+  }
+});
+</script>
+</body>
+</html>
